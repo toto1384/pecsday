@@ -1,28 +1,31 @@
 import '../styles/globals.css'
 import type { AppProps } from 'next/app'
 import { CSSTransition, TransitionGroup } from "react-transition-group"
-import { SnackBar, SnackBarContext, SnackBarItem, UserContext } from '../components/globals'
-import { ReactNode, useState } from 'react'
+import { SkillsContext, skillsStorageKey, SnackBar, SnackBarContext, SnackBarItem } from '../components/globals'
+import { useEffect, useState } from 'react'
 import { NextPage } from 'next'
 import { v4 } from 'uuid'
-import { UserObject } from '../utils/types'
-import { GoogleOAuthProvider } from '@react-oauth/google'
 
 function MyApp({ Component, pageProps }: AppProps) {
 
   const [snackBars, setSnackBars] = useState<SnackBarItem[]>([])
 
-  const [user, setUser] = useState<UserObject | undefined>(undefined)
+  const [skills, setSkillsRaw] = useState<string[]>([])
+
+  // sessionStorage only exists in the browser, so read it after mount
+  useEffect(() => {
+    try {
+      setSkillsRaw(JSON.parse(sessionStorage.getItem(skillsStorageKey) ?? '[]'))
+    } catch { }
+  }, [])
+
+  const setSkills = (newSkills: string[]) => {
+    setSkillsRaw(newSkills)
+    try { sessionStorage.setItem(skillsStorageKey, JSON.stringify(newSkills)) } catch { }
+  }
 
   return <>
-    <GoogleOAuthProvider clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? ''}>
-
-      <UserContext.Provider value={{
-        setUser: (newUser) => {
-          console.log('set user', newUser)
-          setUser(newUser ? { ...user, ...newUser } : undefined)
-        }, user
-      }}>
+      <SkillsContext.Provider value={{ skills, setSkills }}>
         <SnackBarContext.Provider value={{
           items: snackBars, createSnackbar: (i) => {
             if (!i.id) i.id = v4()
@@ -35,8 +38,7 @@ function MyApp({ Component, pageProps }: AppProps) {
           <AppNested Component={Component} pageProps={pageProps} setSnackBars={setSnackBars} snackBars={snackBars} />
 
         </SnackBarContext.Provider>
-      </UserContext.Provider>
-    </GoogleOAuthProvider>
+      </SkillsContext.Provider>
   </>
 
 

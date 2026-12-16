@@ -1,12 +1,13 @@
 import { createContext, ReactNode, useEffect } from "react";
 import { MdClose } from "react-icons/md";
-import { UserObject } from "../utils/types";
 
 export const SnackBarContext = createContext<{ createSnackbar: (item: SnackBarItem) => void, items: SnackBarItem[] }>({ items: [], createSnackbar: () => { } })
 
-export const UserContext = createContext<{
-    user: UserObject | undefined, setUser: (user: UserObject | undefined) => void,
-}>({ user: undefined, setUser: () => { }, })
+export const skillsStorageKey = 'skills'
+
+export const SkillsContext = createContext<{
+    skills: string[], setSkills: (skills: string[]) => void,
+}>({ skills: [], setSkills: () => { }, })
 
 export interface SnackBarItem {
     title: ReactNode,
